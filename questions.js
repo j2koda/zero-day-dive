@@ -16,25 +16,25 @@ function oneLetterOff(guess, target) {
   return false;
 }
 
-export function getPoints(question, guess) {
-  // 1. clean up the guess: remove outer spaces, make it lowercase
+export function findAnswer(question, guess) {
   let clean = guess.trim().toLowerCase();
 
-if (Object.hasOwn(question.aliases, clean)) {
-    clean = question.aliases[clean];
+  if (Object.hasOwn(question.aliases, clean)) clean = question.aliases[clean];
+  if (Object.hasOwn(question.answers, clean)) return clean;
+
+  let best = null;
+  for (const [name, points] of Object.entries(question.answers)) {
+    const allowTypos = name.length >= 5 && !/\d/.test(name); // 5+ letters, no numbers
+    if (allowTypos && oneLetterOff(clean, name)) {
+      if (best === null || points < question.answers[best]) best = name;
+    }
   }
-  // 2. if it's one of the answers, return its points
-  if (Object.hasOwn(question.answers, clean)) {
-  return question.answers[clean];
+  return best;
 }
-  let best = 0;
-for (const [name, points] of Object.entries(question.answers)) {
-  const allowTypos = name.length >= 5 && !/\d/.test(name); // 5+ letters, no numbers
-  if (allowTypos && oneLetterOff(clean, name)) {
-    if (best === 0 || points < best) best = points;
-  }
-}
-return best;
+
+export function getPoints(question, guess) {
+  const name = findAnswer(question, guess);
+  return name === null ? 0 : question.answers[name];
 }
 
 function dailyIndex(text, size) {

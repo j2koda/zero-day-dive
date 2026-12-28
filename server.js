@@ -1,6 +1,7 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
-import { pickQuestion, getPoints } from './questions.js';
+import { pickQuestion, getPoints, findAnswer } from './questions.js';
+import { saveAnswer } from './db.js';
 import { newRun, answer, getTier } from './rules.js';
 
 const TIME_LIMIT_MS = 25_000;
@@ -47,6 +48,8 @@ app.post('/api/guess', (req, res) => {
 
   const late = Date.now() > game.deadline;
   const points = late ? 0 : getPoints(game.question, guess);
+    const name = late ? null : findAnswer(game.question, guess);
+  if (name !== null) saveAnswer(game.question.id, name);
   answer(game.run, points);
   if (points === 0) game.missed.push(game.question.study);
   if (game.run.status === 'playing') askNext(game);
