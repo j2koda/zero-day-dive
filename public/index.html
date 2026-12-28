@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zero Day Dive</title>
+  <meta name="description" content="A security trivia heist. Rare answers keep you hidden.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <p class="brand">Zero Day Dive</p>
+    <fieldset class="themes">
+      <legend class="sr">Theme</legend>
+      <label title="Blue-green"><input type="radio" name="theme" value="teal" checked><span class="sr">Blue-green</span></label>
+      <label title="Pink"><input type="radio" name="theme" value="pink"><span class="sr">Pink</span></label>
+      <label title="Purple"><input type="radio" name="theme" value="purple"><span class="sr">Purple</span></label>
+      <label title="Orange"><input type="radio" name="theme" value="orange"><span class="sr">Orange</span></label>
+    </fieldset>
+    <button type="button" id="mute" class="quiet" aria-pressed="false">Sound on</button>
+  </header>
+
+  <div id="scene" aria-hidden="true"></div>
+  <p id="alert" role="alert" hidden>You have triggered automated defense protocol</p>
+
+  <main>
+    <section id="start-screen">
+      <h1>Seven rooms. One question in each.</h1>
+      <ul>
+        <li>Rare answers keep you hidden. Simple ones raise suspicion, and the fourth sets off the alarm.</li>
+        <li>You have 25 seconds in each room before the guard catches up.</li>
+        <li>A weak way in triggers tougher questions. A wrong way out gets you caught and costs 50 points.</li>
+      </ul>
+      <button type="button" id="start">Break in</button>
+    </section>
+
+    <section id="game-screen" hidden>
+      <div class="hud">
+        <p><span id="room"></span></p>
+        <p>Score <strong id="score">0</strong></p>
+        <div class="suspicion">
+          <span id="suspicion-text">Suspicion 0 of 3</span>
+          <span class="meter" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
+        </div>
+        <p class="clock"><span id="seconds">25</span>s</p>
+      </div>
+      <h2 id="prompt"></h2>
+      <form id="guess-form">
+        <label for="guess" class="sr">Your answer</label>
+        <input id="guess" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer">
+        <button id="submit">Answer</button>
+      </form>
+      <p id="reveal" role="status"></p>
+    </section>
+    <p id="error" role="alert"></p>
+  </main>
+
+  <section id="ending" hidden aria-labelledby="ending-title">
+    <canvas id="rain" aria-hidden="true"></canvas>
+    <div class="beacons" aria-hidden="true"></div>
+    <div class="ending-body">
+      <div class="verdict">
+        <svg class="siren" viewBox="0 0 120 80" aria-hidden="true">
+          <path class="dome" d="M30 62V40a30 30 0 0 1 60 0v22z"/><path class="shine" d="M42 56V41a18 18 0 0 1 12-17"/>
+          <rect x="20" y="62" width="80" height="12" rx="3"/>
+        </svg>
+        <h2 id="ending-title" tabindex="-1"></h2>
+        <p id="ending-reason"></p>
+        <p class="final"><span id="final-score">0</span> points</p>
+        <svg class="cuffs" viewBox="0 0 240 90" aria-hidden="true">
+          <circle cx="52" cy="45" r="32"/><circle cx="188" cy="45" r="32"/>
+          <path class="lock" d="M80 34h16v22H80zM144 34h16v22h-16z"/>
+          <path class="chain" d="M97 45h46"/>
+        </svg>
+        <button type="button" id="again">Play again</button>
+      </div>
+      <div id="study" hidden><h3>Study next</h3><ul id="study-list"></ul></div>
+    </div>
+  </section>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

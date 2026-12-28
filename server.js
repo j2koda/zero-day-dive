@@ -1,0 +1,58 @@
+import express from 'express';
+import { randomUUID } from 'node:crypto';
+import { pickQuestion, getPoints } from './questions.js';
+import { newRun, answer, getTier } from './rules.js';
+
+const TIME_LIMIT_MS = 25_000;
+const games = new Map(); // game id -> game
+
+const app = express();
+app.use(express.json()); // reads JSON sent by the browser
+app.use(express.static('public'));
+function askNext(game) {
+  game.question = pickQuestion(game.run, game.usedIds);
+  game.usedIds.push(game.question.id);
+  game.deadline = Date.now() + TIME_LIMIT_MS;
+}
+function publicView(game) {
+  return {
+    questionNumber: game.run.questionNumber,
+    score: game.run.score,
+    status: game.run.status,
+    simpleCount: game.run.simpleCount,
+    hardMode: game.run.hardMode,
+    prompt: game.question.prompt,
+    room: game.question.room,
+    msLeft: game.deadline - Date.now()
+  };
+}
+
+app.post('/api/start', (req, res) => {
+  const id = randomUUID();
+  const game = { run: newRun(), usedIds: [], question: null, deadline: 0, missed: [] };
+  askNext(game);
+  games.set(id, game);
+  res.json({ id, ...publicView(game) });
+});
+
+app.post('/api/guess', (req, res) => {
+  const { id, guess } = req.body ?? {};
+  const game = games.get(id);
+
+  if (!game) return res.status(404).json({ error: 'Game not found' });
+  if (typeof guess !== 'string' || guess.length > 60) {
+    return res.status(400).json({ error: 'Invalid guess' });
+  }
+  if (game.run.status !== 'playing') return res.status(409).json({ error: 'Game is over' });
+
+  const late = Date.now() > game.deadline;
+  const points = late ? 0 : getPoints(game.question, guess);
+  answer(game.run, points);
+  if (points === 0) game.missed.push(game.question.study);
+  if (game.run.status === 'playing') askNext(game);
+
+  const study = game.run.status === 'playing' ? [] : game.missed;
+  res.json({ points, late, tier: getTier(points), study, ...publicView(game) });
+});
+
+app.listen(3000, () => console.log('Running at http://localhost:3000'));

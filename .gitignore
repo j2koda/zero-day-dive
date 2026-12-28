@@ -1,0 +1,4 @@
+node_modules/
+questions.json
+try.js
+*.db
