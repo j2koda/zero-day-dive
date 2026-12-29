@@ -1,9 +1,8 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
-import { pickQuestion, getPoints, findAnswer } from './questions.js';
-import { saveAnswer } from './db.js';
-import { newRun, answer, getTier } from './rules.js';
-
+import { pickQuestion, findAnswer } from './questions.js';
+import { saveAnswer, countAnswers } from './db.js';
+import { newRun, answer, getTier, rarityPoints } from './rules.js';
 const TIME_LIMIT_MS = 25_000;
 const games = new Map(); // game id -> game
 
@@ -47,9 +46,13 @@ app.post('/api/guess', (req, res) => {
   if (game.run.status !== 'playing') return res.status(409).json({ error: 'Game is over' });
 
   const late = Date.now() > game.deadline;
-  const points = late ? 0 : getPoints(game.question, guess);
     const name = late ? null : findAnswer(game.question, guess);
-  if (name !== null) saveAnswer(game.question.id, name);
+  let points = 0;
+  if (name !== null) {
+    const counts = countAnswers(game.question.id);
+    points = rarityPoints(game.question.answers[name], counts, name);
+    saveAnswer(game.question.id, name);
+  }
   answer(game.run, points);
   if (points === 0) game.missed.push(game.question.study);
   if (game.run.status === 'playing') askNext(game);

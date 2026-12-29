@@ -31,7 +31,6 @@ export function findAnswer(question, guess) {
   }
   return best;
 }
-
 export function getPoints(question, guess) {
   const name = findAnswer(question, guess);
   return name === null ? 0 : question.answers[name];

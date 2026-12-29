@@ -15,3 +15,15 @@ const insertAnswer = db.prepare('INSERT INTO answers (question_id, answer) VALUE
 export function saveAnswer(questionId, answer) {
   insertAnswer.run(questionId, answer);
 }
+
+const answerCounts = db.prepare(`
+  SELECT answer, COUNT(*) AS times
+  FROM answers
+  WHERE question_id = ?
+  GROUP BY answer
+  ORDER BY times DESC
+`);
+
+export function countAnswers(questionId) {
+  return answerCounts.all(questionId);
+}

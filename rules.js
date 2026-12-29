@@ -48,4 +48,14 @@ export function answer(run, points) {
   }
 }
 }
-   
+   const MIN_ANSWERS = 50;
+
+export function rarityPoints(startPoints, counts, name) {
+  let total = 0;
+  for (const row of counts) total += row.times;
+  if (total < MIN_ANSWERS) return startPoints;
+
+  const top = counts[0].times;
+  const times = counts.find((row) => row.answer === name)?.times ?? 0;
+  return Math.round(100 - 90 * (times / top));
+}
