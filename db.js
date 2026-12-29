@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 
-export const db = new DatabaseSync('game.db');
+export const db = new DatabaseSync(process.env.DB_PATH ?? 'game.db');
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS answers (
