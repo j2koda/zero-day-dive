@@ -1,7 +1,7 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { pickQuestion, findAnswer } from './questions.js';
-import { saveAnswer, countAnswers } from './db.js';
+import { saveAnswer, countAnswers, saveRejected } from './db.js';
 import { newRun, answer, getTier, rarityPoints } from './rules.js';
 const TIME_LIMIT_MS = 25_000;
 const games = new Map(); // game id -> game
@@ -13,6 +13,7 @@ function askNext(game) {
   game.question = pickQuestion(game.run, game.usedIds);
   game.usedIds.push(game.question.id);
   game.deadline = Date.now() + TIME_LIMIT_MS;
+  game.waiting = false;
 }
 function publicView(game) {
   return {
@@ -44,21 +45,34 @@ app.post('/api/guess', (req, res) => {
     return res.status(400).json({ error: 'Invalid guess' });
   }
   if (game.run.status !== 'playing') return res.status(409).json({ error: 'Game is over' });
-
-  const late = Date.now() > game.deadline;
-    const name = late ? null : findAnswer(game.question, guess);
+    if (game.waiting) return res.status(409).json({ error: 'Already answered' });
+    const late = Date.now() > game.deadline;
+  const name = late ? null : findAnswer(game.question, guess);
   let points = 0;
   if (name !== null) {
     const counts = countAnswers(game.question.id);
     points = rarityPoints(game.question.answers[name], counts, name);
     saveAnswer(game.question.id, name);
+  } else if (!late && guess.trim() !== '') {
+    saveRejected(game.question.id, guess.trim().toLowerCase());
   }
+
   answer(game.run, points);
   if (points === 0) game.missed.push(game.question.study);
-  if (game.run.status === 'playing') askNext(game);
+   game.waiting = game.run.status === 'playing';
 
   const study = game.run.status === 'playing' ? [] : game.missed;
-  res.json({ points, late, tier: getTier(points), study, ...publicView(game) });
+    res.json({ points, late, answer: name, tier: getTier(points), study, ...publicView(game) });
+});
+app.post('/api/next', (req, res) => {
+  const { id } = req.body ?? {};
+  const game = games.get(id);
+
+  if (!game) return res.status(404).json({ error: 'Game not found' });
+  if (!game.waiting) return res.status(409).json({ error: 'Nothing to continue' });
+
+  askNext(game);
+  res.json(publicView(game));
 });
 
 app.listen(3000, () => console.log('Running at http://localhost:3000'));

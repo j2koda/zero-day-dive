@@ -1,10 +1,10 @@
 import { drawScene } from './scene.js';
 import { sounds } from './sounds.js';
 import { startRain, stopRain } from './rain.js';
+import { showReward, hideReward } from './reward.js';
 
 const el = (id) => document.getElementById(id);
 const scene = drawScene(el('scene'));
-const TIERS = { simple: 'Simple', student: 'Student', engineer: 'Engineer', hacker: 'Hacker' };
 
 let gameId = null;
 let deadline = 0;
@@ -12,6 +12,8 @@ let total = 25000;
 let expiry = 0;
 let busy = false;
 let playing = false;
+let waiting = false;   // answered, and the next question hasn't been asked for yet
+let afterReward = null; // what the Next button does
 
 // ---------- server ----------
 async function post(path, body = {}) {
@@ -39,6 +41,8 @@ function fail(error) {
 // ---------- play ----------
 function goToStart() {
   playing = false;
+  waiting = false;
+  hideReward();
   document.querySelector('main').inert = false;
   stopRain();
   clearTimeout(expiry);
@@ -62,6 +66,7 @@ function setSuspicion(count) {
 }
 
 function showQuestion(view) {
+  waiting = false;
   el('room').textContent = `Room ${view.questionNumber} of 7`;
   el('score').textContent = view.score;
   setSuspicion(view.simpleCount ?? 0);
@@ -78,41 +83,48 @@ function showQuestion(view) {
   el('guess').focus({ preventScroll: true });
 }
 
-function showReveal(view, guess, timedOut) {
-  const line = el('reveal');
-  line.replaceChildren();
-  const add = (tag, text) => {
-    const node = document.createElement(tag);
-    node.textContent = text;
-    line.append(node);
-    return node;
-  };
-  if (timedOut || view.late) {
-    add('b', 'The guard caught up with you');
-  } else if (view.points === 0) {
-    add('b', guess.trim() ? `"${guess.trim()}" isn't on the list` : 'No answer given');
-  } else {
-    add('b', view.answer ?? guess.trim());
-    if (TIERS[view.tier]) {
-      const chip = add('span', TIERS[view.tier]);
-      chip.className = 'tier';
-      chip.dataset.tier = view.tier;
-    }
+function reward(view, guess, timedOut) {
+  const typed = guess.trim();
+  let missed = typed ? `"${typed}" isn't on the list` : 'No answer given';
+  if (timedOut || view.late) missed = 'The guard caught up with you';
+  const escaped = view.status === 'escaped';
+  afterReward = escaped ? () => { hideReward(); finish(view); } : next;
+  el('score').textContent = view.score;
+  setSuspicion(view.simpleCount ?? 0);
+  showReward({
+    tier: view.tier, points: view.points, answer: view.answer ?? typed, score: view.score, missed,
+    button: escaped ? 'Make your exit' : 'Next question'
+  });
+  if (view.tier) sounds.reward(view.tier); else sounds.miss();
+}
+
+async function next() {
+  if (busy) return;
+  busy = true;
+  try {
+    const view = await post('/api/next', { id: gameId });
+    hideReward();
+    showQuestion(view);
+  } catch (error) {
+    if (error.status) goToStart();
+    fail(error);
+    el('reward-error').textContent = el('error').textContent;
+  } finally {
+    busy = false;
   }
-  add('span', `${view.points} points`);
 }
 
 async function submit(guess, timedOut = false) {
-  if (busy || !playing) return;
+  if (busy || !playing || waiting) return;
   busy = true;
   el('submit').disabled = true;
   el('error').textContent = '';
   try {
     const view = await post('/api/guess', { id: gameId, guess });
     clearTimeout(expiry);
-    showReveal(view, guess, timedOut);
-    if (view.status === 'playing') showQuestion(view);
-    else finish(view);
+    waiting = true;
+    if (view.status === 'caught') finish(view);
+    else reward(view, guess, timedOut);
   } catch (error) {
     fail(error);
     if (playing && timedOut) expiry = setTimeout(() => submit('', true), 3000);
@@ -172,7 +184,6 @@ async function start() {
     el('ending').hidden = true;
     el('start-screen').hidden = true;
     el('game-screen').hidden = false;
-    el('reveal').replaceChildren();
     showQuestion(view);
   } catch (error) {
     if (!el('ending').hidden) goToStart();
@@ -183,7 +194,7 @@ async function start() {
 }
 
 function tick() {
-  if (playing) {
+  if (playing && !waiting) {
     const left = Math.max(0, deadline - performance.now());
     const seconds = Math.ceil(left / 1000);
     if (el('seconds').textContent !== String(seconds)) el('seconds').textContent = seconds;
@@ -196,6 +207,7 @@ function tick() {
 
 el('start').addEventListener('click', start);
 el('again').addEventListener('click', start);
+el('next').addEventListener('click', () => { el('reward-error').textContent = ''; afterReward?.(); });
 el('guess-form').addEventListener('submit', (event) => {
   event.preventDefault();
   if (el('guess').value.trim()) submit(el('guess').value);

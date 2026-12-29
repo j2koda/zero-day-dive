@@ -27,3 +27,18 @@ const answerCounts = db.prepare(`
 export function countAnswers(questionId) {
   return answerCounts.all(questionId);
 }
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS rejected (
+    id INTEGER PRIMARY KEY,
+    question_id TEXT NOT NULL,
+    guess TEXT NOT NULL,
+    guessed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
+const insertRejected = db.prepare('INSERT INTO rejected (question_id, guess) VALUES (?, ?)');
+
+export function saveRejected(questionId, guess) {
+  insertRejected.run(questionId, guess);
+}
