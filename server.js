@@ -6,6 +6,14 @@ import { newRun, answer, getTier, rarityPoints } from './rules.js';
 import { rateLimit } from './limit.js';
 const TIME_LIMIT_MS = 25_000;
 const games = new Map(); // game id -> game
+const GAME_EXPIRES_MS = 60 * 60 * 1000; // one hour
+
+setInterval(() => {
+  const cutoff = Date.now() - GAME_EXPIRES_MS;
+  for (const [id, game] of games) {
+    if (game.deadline < cutoff) games.delete(id);
+  }
+}, 60_000);
 
 const app = express();
 app.use('/api', rateLimit);
