@@ -3,10 +3,12 @@ import { randomUUID } from 'node:crypto';
 import { pickQuestion, findAnswer } from './questions.js';
 import { saveAnswer, countAnswers, saveRejected } from './db.js';
 import { newRun, answer, getTier, rarityPoints } from './rules.js';
+import { rateLimit } from './limit.js';
 const TIME_LIMIT_MS = 25_000;
 const games = new Map(); // game id -> game
 
 const app = express();
+app.use('/api', rateLimit);
 app.use(express.json()); // reads JSON sent by the browser
 app.use(express.static('public'));
 function askNext(game) {

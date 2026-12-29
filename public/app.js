@@ -31,6 +31,8 @@ function fail(error) {
   if (error.status === 404 || error.status === 409) {
     goToStart();
     el('error').textContent = 'That game has ended or expired. Start a new one.';
+  } else if (error.status === 429) {
+    el('error').textContent = 'Too many requests. Wait a minute, then try again.';
   } else if (error.status) {
     el('error').textContent = 'The server hit an error. Check its terminal for details.';
   } else {
@@ -106,7 +108,7 @@ async function next() {
     hideReward();
     showQuestion(view);
   } catch (error) {
-    if (error.status) goToStart();
+    if (error.status && error.status !== 429) goToStart();
     fail(error);
     el('reward-error').textContent = el('error').textContent;
   } finally {
