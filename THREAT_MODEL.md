@@ -38,6 +38,7 @@ The game has no accounts, passwords or payments. It doesn't save IP addresses to
 | Typing a built-in object key such as `constructor` | Lookups use `Object.hasOwn`, so inherited keys don't match |
 | Sending the wrong type or a huge guess | Guesses must be text of 60 characters or fewer, and Express rejects large request bodies |
 | Flooding the server | Each IP address gets 60 API requests a minute |
+| Faking an IP address to get around the limit | The live site uses the `X-Real-IP` header from Railway's proxy, which ignored fake values sent by a client |
 | Filling memory with abandoned games | Games are deleted an hour after their last deadline |
 
 ## Still open
@@ -49,10 +50,9 @@ These are known and not fixed yet, roughly in order of importance.
 | **Poisoned rarity data** | Scores compare each answer with the most popular one. Repeating the popular answer makes nearly everything else look rare. Repeating a rare one makes it worth less | Count each answer once per player per day, and watch for sudden spikes |
 | **Unlimited replays** | The questions are the same all day, so a player can learn from one game and score higher in the next | Count only the first game of the day |
 | **Rate limiting by IP** | A VPN or botnet gets around it, while people sharing a school or office network share one limit | Add a limit per game or browser session |
-| **Rate limiting behind a proxy** | Behind a host's proxy, every player can look like one IP address unless Express is told which proxy to trust. Trusting too much lets players fake their address | Set `trust proxy` to match the host, then test it with a forged header |
 | **Rejected guesses are kept forever** | They could include personal details, and the table keeps growing | Delete them after 30 days |
 | **No security headers** | Nothing limits the damage if a script injection bug is added later | Add a Content Security Policy and remove `X-Powered-By` |
-| **Detailed errors** | Outside production mode, malformed JSON returns a stack trace with file paths | Set `NODE_ENV=production` and add an error handler |
+| **Detailed errors outside production** | Without `NODE_ENV=production`, malformed JSON returns a stack trace with file paths. The live site sets it | Add an error handler that never shows details |
 | **Predictable questions** | Anyone who gets the questions file can work out future days | Mix a secret value into the daily hash |
 
 ## What was tested
@@ -65,5 +65,11 @@ Checked against a local server on 29 December 2026:
 - 65 quick requests gave 60 successes and five 429 responses.
 - Requests for `questions.json`, `server.js`, `game.db` and `.git/config` returned 404.
 - `npm audit` found no known vulnerabilities.
+
+Checked against the live site on Railway the same day:
+
+- 70 requests, each claiming a different IP address, were still limited as one client.
+- Malformed JSON returned a plain "Bad Request" with no file paths.
+- Requests for `questions.json`, `server.js` and `game.db` returned 404.
 
 These checks were run by hand. The automated tests cover the game rules, scoring, typo matching and daily questions, but not the API.

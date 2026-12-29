@@ -1,5 +1,7 @@
 # Zero Day Dive
 
+**Play it: https://zero-day-dive-production.up.railway.app**
+
 A daily security trivia game with a heist theme. Every question has many right answers, and the rarer yours is, the more it scores.
 
 You break into a building one room at a time. Each room asks one question, and you have 25 seconds before the guard catches up.
