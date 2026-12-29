@@ -1,0 +1,164 @@
+[
+  {
+    "id": "in-social",
+    "role": "getIn",
+    "prompt": "Get in: name a social engineering technique.",
+    "room": "lobby",
+    "study": "Social engineering",
+    "answers": {
+      "phishing": 10,
+      "vishing": 38,
+      "tailgating": 50
+    },
+    "aliases": {
+      "voice phishing": "vishing"
+    }
+  },
+  {
+    "id": "mid-attacks",
+    "role": "middle",
+    "prompt": "Name a type of cyberattack.",
+    "room": "malware",
+    "study": "Common attack types",
+    "answers": {
+      "ransomware": 15,
+      "sql injection": 35
+    },
+    "aliases": {
+      "sqli": "sql injection"
+    }
+  },
+  {
+    "id": "ex-os",
+    "role": "middle",
+    "prompt": "Sample: name an operating system.",
+    "room": "terminal",
+    "study": "Operating systems",
+    "answers": {
+      "windows": 10,
+      "linux": 15,
+      "freebsd": 70
+    },
+    "aliases": {}
+  },
+  {
+    "id": "ex-browser",
+    "role": "middle",
+    "prompt": "Sample: name a web browser.",
+    "room": "network",
+    "study": "Web browsers",
+    "answers": {
+      "chrome": 10,
+      "firefox": 20,
+      "lynx": 90
+    },
+    "aliases": {}
+  },
+  {
+    "id": "ex-language",
+    "role": "middle",
+    "prompt": "Sample: name a programming language.",
+    "room": "terminal",
+    "study": "Programming languages",
+    "answers": {
+      "python": 10,
+      "javascript": 12,
+      "haskell": 75
+    },
+    "aliases": {
+      "js": "javascript"
+    }
+  },
+  {
+    "id": "ex-factor",
+    "role": "middle",
+    "prompt": "Sample: name something used as a second login factor.",
+    "room": "security",
+    "study": "Multi-factor authentication",
+    "answers": {
+      "text message": 10,
+      "security key": 55
+    },
+    "aliases": {}
+  },
+  {
+    "id": "ex-hard-layer",
+    "role": "hard",
+    "prompt": "Sample: name a layer of the OSI model.",
+    "room": "network",
+    "study": "The OSI model",
+    "answers": {
+      "application": 20,
+      "transport": 40,
+      "session": 65
+    },
+    "aliases": {}
+  },
+  {
+    "id": "ex-hard-hash",
+    "role": "hard",
+    "prompt": "Sample: name a hash function.",
+    "room": "vault",
+    "study": "Hash functions",
+    "answers": {
+      "sha-256": 20,
+      "blake2": 80
+    },
+    "aliases": {
+      "sha256": "sha-256"
+    }
+  },
+  {
+    "id": "ex-hard-method",
+    "role": "hard",
+    "prompt": "Sample: name an HTTP method.",
+    "room": "network",
+    "study": "HTTP methods",
+    "answers": {
+      "get": 10,
+      "post": 15,
+      "options": 70
+    },
+    "aliases": {}
+  },
+  {
+    "id": "ex-hard-cia",
+    "role": "hard",
+    "prompt": "Sample: name a part of the CIA triad.",
+    "room": "security",
+    "study": "The CIA triad",
+    "answers": {
+      "confidentiality": 20,
+      "integrity": 35,
+      "availability": 35
+    },
+    "aliases": {}
+  },
+  {
+    "id": "ex-hard-shell",
+    "role": "hard",
+    "prompt": "Sample: name a command-line shell.",
+    "room": "servers",
+    "study": "Command-line shells",
+    "answers": {
+      "bash": 15,
+      "powershell": 25,
+      "fish": 70
+    },
+    "aliases": {}
+  },
+  {
+    "id": "ex-out",
+    "role": "getOut",
+    "prompt": "Get out: name a place defenders look for evidence.",
+    "room": "evidence",
+    "study": "Log sources",
+    "answers": {
+      "server logs": 15,
+      "memory dump": 70
+    },
+    "aliases": {
+      "ram": "memory dump"
+    }
+  }
+]

@@ -1,5 +1,6 @@
-import questions from './questions.json' with { type: 'json' };
+import { readFileSync } from 'node:fs';
 import { LAST_QUESTION } from './rules.js';
+const questions = JSON.parse(readFileSync(process.env.QUESTIONS_PATH ?? 'questions.json', 'utf8'));
 export { questions };
 import { createHash } from 'node:crypto';
 
